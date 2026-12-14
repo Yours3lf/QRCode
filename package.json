@@ -1,0 +1,18 @@
+{
+  "name": "qrcode",
+  "version": "1.0.0",
+  "description": "QR Code encoder (ISO/IEC 18004) in one dependency-free ES module",
+  "type": "module",
+  "main": "QRCode.js",
+  "exports": "./QRCode.js",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "jsqr": "^1.4.0",
+    "vitest": "^5.1.2",
+    "zxing-wasm": "^3.1.9"
+  }
+}
