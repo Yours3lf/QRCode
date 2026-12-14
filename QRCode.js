@@ -499,8 +499,19 @@ export function penaltyScore(grid) {
   return result;
 }
 
+// A UTF-16 surrogate without its pair.
+const kLoneSurrogate =
+  /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
+
 function toBytes(data) {
-  if (typeof data === "string") return new TextEncoder().encode(data);
+  if (typeof data === "string") {
+    // TextEncoder would put U+FFFD in place of a lone surrogate, and the
+    // symbol would then hold other text than the caller's.
+    if (kLoneSurrogate.test(data)) {
+      throw new TypeError("QR text holds a lone UTF-16 surrogate");
+    }
+    return new TextEncoder().encode(data);
+  }
   if (data instanceof Uint8Array) return data;
   if (Array.isArray(data)) {
     for (const b of data) {
@@ -513,7 +524,8 @@ function toBytes(data) {
   throw new TypeError("QR data must be a string, a Uint8Array or a byte array");
 }
 
-// Encodes text (as UTF-8) or bytes in byte mode, in the smallest version
+// Encodes text (as UTF-8; a lone surrogate throws TypeError) or bytes in
+// byte mode, in the smallest version
 // from minVersion to maxVersion that holds it at the given level.
 //   ecc: "L", "M" (default), "Q" or "H"
 //   minVersion, maxVersion: 1 .. 40
@@ -582,6 +594,7 @@ export function encode(data, options = {}) {
     mask,
     size,
     isDark(x, y) {
+      if (!Number.isInteger(x) || !Number.isInteger(y)) return false;
       if (x < 0 || y < 0 || x >= size || y >= size) return false;
       return dark[y * size + x] != 0;
     },

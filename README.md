@@ -11,7 +11,7 @@ document.body.appendChild(toSvgElement(qr, document, { label: "Bitcoin address" 
 
 ## What it encodes
 
-- Byte mode only. A string is encoded as UTF-8; a `Uint8Array` or an array of bytes is encoded as is. No ECI header is written, so readers that assume ISO-8859-1 can show non-ASCII text wrongly; ASCII (addresses, URLs) reads the same everywhere.
+- Byte mode only. A string is encoded as UTF-8 (one holding a lone UTF-16 surrogate throws `TypeError`, since it has no exact UTF-8 form); a `Uint8Array` or an array of bytes is encoded as is. No ECI header is written, so readers that assume ISO-8859-1 can show non-ASCII text wrongly; ASCII (addresses, URLs) reads the same everywhere.
 - Versions 1 to 40, error correction levels L, M, Q and H.
 - The smallest version from `minVersion` to `maxVersion` that holds the data at the chosen level. The level is never raised on its own.
 - The mask with the lowest penalty score (rules N1 to N4), unless one is given.
@@ -40,7 +40,7 @@ npm install
 npm test
 ```
 
-Vitest. Every case is decoded by two independent decoders, zxing-cpp (`zxing-wasm`) and jsQR, both test-only dependencies. The suite covers every version and level at full capacity, one byte past capacity, all eight masks, UTF-8 text, all 256 byte values, the standard's Reed-Solomon worked example, and the format, version and alignment tables.
+Vitest. `test/QRCode.test.js` decodes every case with two independent decoders, zxing-cpp (`zxing-wasm`) and jsQR. `test/adversarial.test.js`, written separately, decodes realistic Bitcoin, EVM, Solana and XRP addresses, every version and level at and past capacity, every forced mask, stress patterns and several pixel scales with zbar (`@undecaf/zbar-wasm`) and zxing-cpp, and checks every module of every version, level and mask with an exact reader that uses no error correction. All decoders are test-only dependencies. The suite covers every version and level at full capacity, one byte past capacity, all eight masks, UTF-8 text, all 256 byte values, the standard's Reed-Solomon worked example, and the format, version and alignment tables.
 
 jsQR's own table puts version 23's alignment centres at 6, 30, 54, 74, 102 where the standard has 78, so it misreads correct version 23 symbols; the suite checks version 23 with zxing-cpp only.
 
